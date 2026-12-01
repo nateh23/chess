@@ -26,6 +26,10 @@ public class ServerFacadeTests {
         server.stop();
     }
 
+    @Test
+    public void clear(){
+
+    }
 
     @Test
     public void coverageTest() {
