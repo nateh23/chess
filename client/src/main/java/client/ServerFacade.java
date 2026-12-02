@@ -10,9 +10,11 @@ import java.util.ArrayList;
 
 public class ServerFacade {
     HttpCommunicator httpComm;
+    WebsocketCommunicator websocketComm;
 
     public ServerFacade(String url) {
         this.httpComm = new HttpCommunicator(url);
+        this.websocketComm = new WebsocketCommunicator(url);
     }
 
     public void clearDatabase(){
