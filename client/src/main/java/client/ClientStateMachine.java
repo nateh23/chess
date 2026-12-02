@@ -13,7 +13,8 @@ import java.util.Objects;
 public class ClientStateMachine {
     public enum ClientState {
         PreLogin,
-        PostLogin
+        PostLogin,
+        ChessGame,
     }
 
     String[][]preCommands = {
@@ -30,6 +31,11 @@ public class ClientStateMachine {
             {"join <GAME ID> <COLOR>","to join a game"},
             {"observe <GAME ID>","to observe a game"},
             {"help","list possible commands"}
+    };
+
+    String[][]gameCommands = {
+            {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
+            {"redraw", "redraw the chess board"}
     };
 
     private ClientState currentState;
@@ -59,14 +65,22 @@ public class ClientStateMachine {
         }
     }
 
+    //IN GAME FUNCS
+    private void redrawBoard(){
+        renderer.renderBoard();
+    }
+
+    //POST LOGIN FUNCS
     private String joinGame(String[]givenCommand){
         if (givenCommand.length >= 3){
             ChessBoard board = facade.joinGame(givenCommand[1],givenCommand[2]);
-
             ChessGame.TeamColor colorView = Objects.equals(givenCommand[2], "WHITE") ?
                     ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
 
-            renderer.renderBoard(board, colorView);
+            renderer.setBoard(board);
+            renderer.setColor(colorView);
+            renderer.renderBoard();
+            currentState = ClientState.ChessGame;
             return "";
         }else {
             return cleanErrors("param");
@@ -76,7 +90,9 @@ public class ClientStateMachine {
     private String observeGame(String[]givenCommand){
         if (givenCommand.length >= 2){
             ChessBoard board = facade.observeGame(givenCommand[1]);
-            renderer.renderBoard(board, ChessGame.TeamColor.WHITE);
+            renderer.setBoard(board);
+            renderer.setColor(ChessGame.TeamColor.WHITE);
+            renderer.renderBoard();
             return "";
         }else {
             return cleanErrors("param");
@@ -112,6 +128,7 @@ public class ClientStateMachine {
         return "Successfully logged out.";
     }
 
+    //PRELOGIN FUNCS
     private String register(String[]givenCommand){
         if (givenCommand.length >= 4){
                 String username = facade.registerUser(new RegisterRequest(
@@ -172,14 +189,30 @@ public class ClientStateMachine {
         };
     }
 
+    private String evalInGame(String[]givenCommand){
+        return switch (givenCommand[0]) {
+            case "help" -> {
+                printCommands(gameCommands);
+                yield "";
+            }
+            case "redraw" -> {
+                redrawBoard();
+                yield "";
+            }
+            default -> cleanErrors("rip");
+        };
+    }
+
     public String eval(String line){
         String[]givenCommand = line.split(" ");
 
         try {
             if (this.currentState == ClientState.PreLogin){
                 return evalPrelogin(givenCommand);
-            }else{
+            }else if(this.currentState == ClientState.PostLogin){
                 return evalPostLogin(givenCommand);
+            }else{
+                return evalInGame(givenCommand);
             }
         }catch (Exception ex){
             return ex.getMessage() != null ? ex.getMessage() : "Server Error: Failed to connect to server";

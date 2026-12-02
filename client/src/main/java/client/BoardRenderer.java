@@ -10,16 +10,31 @@ public class BoardRenderer {
     public BoardRenderer(){}
     String[] columns = {"a","b","c","d","e","f","g","h"};
 
-    public void renderBoard(ChessBoard board, ChessGame.TeamColor perspective){
-        boolean flipped = perspective != ChessGame.TeamColor.WHITE;
+    private ChessGame.TeamColor perspective;
+    private ChessBoard board;
+
+    public void setBoard(ChessBoard board){
+        this.board = board;
+    }
+
+    public void setColor(ChessGame.TeamColor perspective){
+        this.perspective = perspective;
+    }
+
+    public void renderBoard(){
+        if (this.board == null || this.perspective == null){
+            throw new RuntimeException("Board or Perspective not provided");
+        }
+
+        boolean flipped = this.perspective != ChessGame.TeamColor.WHITE;
         renderColumnHelperRow(flipped);
-        if (perspective == ChessGame.TeamColor.WHITE){
+        if (this.perspective == ChessGame.TeamColor.WHITE){
             for (int i = 8; i >= 1; i--){
-                renderRow(board,i,flipped);
+                renderRow(this.board,i,flipped);
             }
         }else{
             for (int i = 1; i <= 8; i++){
-                renderRow(board,i,flipped);
+                renderRow(this.board,i,flipped);
             }
         }
         renderColumnHelperRow(flipped);
