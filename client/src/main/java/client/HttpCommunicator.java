@@ -28,6 +28,11 @@ public class HttpCommunicator {
         this.serverUrl = url;
     }
 
+    public String getAuthToken(){
+        verifyAuth();
+        return this.authToken;
+    }
+
     public void clearDatabase(){
         var request = buildRequest("DELETE","/db",null);
         var response = sendRequest(request);
@@ -105,7 +110,7 @@ public class HttpCommunicator {
         return game.game().getBoard();
     }
 
-    public ChessBoard joinGame(String gameListSpot, String teamColorString){
+    public GameData joinGame(String gameListSpot, String teamColorString){
         verifyAuth();
         GameData game = getGame(gameListSpot);
 
@@ -118,7 +123,7 @@ public class HttpCommunicator {
 
         handleResponse(response,null);
 
-        return game.game().getBoard();
+        return game;
     }
 
     //awesome helpers

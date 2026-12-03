@@ -9,12 +9,13 @@ import model.RegisterRequest;
 import java.util.ArrayList;
 
 public class ServerFacade {
+    String url;
     HttpCommunicator httpComm;
     WebsocketCommunicator websocketComm;
 
     public ServerFacade(String url) {
+        this.url = url;
         this.httpComm = new HttpCommunicator(url);
-        this.websocketComm = new WebsocketCommunicator(url);
     }
 
     public void clearDatabase(){
@@ -48,6 +49,8 @@ public class ServerFacade {
     }
 
     public ChessBoard joinGame(String gameListSpot, String teamColorString){
-        return this.httpComm.joinGame(gameListSpot,teamColorString);
+        GameData game = this.httpComm.joinGame(gameListSpot,teamColorString);
+        this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID());
+        return game.game().getBoard();
     }
 }
