@@ -9,7 +9,7 @@ public class PositionInputSanitizer {
         return spot >= 1 && spot <= 8;
     };
 
-    public int[] sanitizeUserInput(String input){
+    public ChessPosition sanitizeUserInput(String input){
         char[] chars = input.toCharArray();
 
         if (chars.length != 2){
@@ -23,6 +23,6 @@ public class PositionInputSanitizer {
             throw new RuntimeException("Error: Invalid Position on board");
         }
 
-        return new int[]{column, row};
+        return new ChessPosition(row,column);
     }
 }

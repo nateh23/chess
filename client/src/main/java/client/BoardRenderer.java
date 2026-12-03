@@ -4,10 +4,14 @@ import chess.*;
 import ui.EscapeSequences;
 
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Objects;
 
 public class BoardRenderer {
     public BoardRenderer(){}
     String[] columns = {"a","b","c","d","e","f","g","h"};
+    String bakedHighlight = "";
+    String highlightOrigin = "";
 
     private ChessGame.TeamColor perspective;
     private ChessBoard board;
@@ -21,8 +25,38 @@ public class BoardRenderer {
         this.perspective = perspective;
     }
 
+    private void clearHighlight(){
+        bakedHighlight = "";
+        highlightOrigin = "";
+    }
+
     public void bakeHighlight(String input){
-       int[] properInputs = sanitizer.sanitizeUserInput(input);
+        ChessPosition sanitizedPosition = sanitizer.sanitizeUserInput(input);
+        ChessPiece piece = board.getPiece(sanitizedPosition);
+
+        if (piece == null){
+            throw new RuntimeException("Error: No piece found at given position");
+        }
+
+        clearHighlight();
+
+        Collection<ChessMove> moves = piece.pieceMoves(board,sanitizedPosition);
+        System.out.println(moves);
+        //im so freaking smart
+        for (ChessMove move : moves){
+            bakedHighlight = bakedHighlight + "_" +
+                    move.getEndPosition().getRow() +
+                    move.getEndPosition().getColumn() +
+                    "_";
+        }
+
+        highlightOrigin = "_" +
+                sanitizedPosition.getRow() +
+                sanitizedPosition.getColumn() +
+                "_";
+
+        renderBoard();
+        clearHighlight();
     }
 
     public void renderBoard(){
@@ -45,6 +79,15 @@ public class BoardRenderer {
     }
 
     private void setBackgroundColor(int row, int column){
+        //BAKE CHECKS
+        if (bakedHighlight.contains("_" + row + column + "_")){
+            System.out.print(EscapeSequences.SET_BG_COLOR_GREEN);
+            return;
+        }else if (Objects.equals(highlightOrigin, "_" + row + column + "_")){
+            System.out.print(EscapeSequences.SET_BG_COLOR_YELLOW);
+            return;
+        }
+
         int flip = ((row % 2) + column) % 2;
         if (flip == 0){
             System.out.print(EscapeSequences.SET_BG_COLOR_BLACK);
