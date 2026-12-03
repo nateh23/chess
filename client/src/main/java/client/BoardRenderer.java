@@ -1,9 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import ui.EscapeSequences;
 
 import java.util.Arrays;
@@ -14,6 +11,7 @@ public class BoardRenderer {
 
     private ChessGame.TeamColor perspective;
     private ChessBoard board;
+    private PositionInputSanitizer sanitizer = new PositionInputSanitizer();
 
     public void setBoard(ChessBoard board){
         this.board = board;
@@ -23,25 +21,8 @@ public class BoardRenderer {
         this.perspective = perspective;
     }
 
-    private boolean sanitizeHighlightInput(int spot){
-        return spot >= 1 && spot <= 8;
-    };
-
-    public boolean bakeHighlight(char[] inputs){
-        if (inputs.length != 2){
-            return false;
-        }
-
-        int column = Arrays.asList(columns).indexOf(String.valueOf(inputs[0])) + 1;
-        int row = inputs[1] - '0';
-
-        if (!(sanitizeHighlightInput(column) && sanitizeHighlightInput(row))){
-            return false;
-        }
-
-        System.out.println(column + " " + row);
-
-        return true;
+    public void bakeHighlight(String input){
+       int[] properInputs = sanitizer.sanitizeUserInput(input);
     }
 
     public void renderBoard(){

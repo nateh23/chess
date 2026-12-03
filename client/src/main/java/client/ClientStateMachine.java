@@ -69,15 +69,8 @@ public class ClientStateMachine {
     //IN GAME FUNCS
     private String highlightBoard(String[]givenCommand){
         if (givenCommand.length >= 2){
-            char[] chars = givenCommand[1].toCharArray();
-
-            boolean highlightBaked = renderer.bakeHighlight(chars);
-            if (highlightBaked){
-
-                return "";
-            }else {
-                return cleanErrors("posParam");
-            }
+            renderer.bakeHighlight(givenCommand[1]);
+            return "";
         }else {
             return cleanErrors("param");
         }
