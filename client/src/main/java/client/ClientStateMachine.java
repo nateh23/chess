@@ -45,7 +45,8 @@ public class ClientStateMachine {
     public String cleanErrors(String code){
         return switch(code){
             case "param" -> "Error: not enough arguments given";
-            default -> "Invalid Command; use help to see commands";
+            case "posParam" -> "Error: invalid position on board";
+            default -> "Invalid Command: use help to see commands";
         };
     }
 
@@ -70,7 +71,13 @@ public class ClientStateMachine {
         if (givenCommand.length >= 2){
             char[] chars = givenCommand[1].toCharArray();
 
-            return "";
+            boolean highlightBaked = renderer.bakeHighlight(chars);
+            if (highlightBaked){
+
+                return "";
+            }else {
+                return cleanErrors("posParam");
+            }
         }else {
             return cleanErrors("param");
         }

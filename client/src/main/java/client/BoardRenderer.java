@@ -6,6 +6,8 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import ui.EscapeSequences;
 
+import java.util.Arrays;
+
 public class BoardRenderer {
     public BoardRenderer(){}
     String[] columns = {"a","b","c","d","e","f","g","h"};
@@ -21,8 +23,25 @@ public class BoardRenderer {
         this.perspective = perspective;
     }
 
-    public void bakeHighlight(char input){
-        int colNum = columns[0].charAt(0) - input + 1; // 1 for "a"
+    private boolean sanitizeHighlightInput(int spot){
+        return spot >= 1 && spot <= 8;
+    };
+
+    public boolean bakeHighlight(char[] inputs){
+        if (inputs.length != 2){
+            return false;
+        }
+
+        int column = Arrays.asList(columns).indexOf(String.valueOf(inputs[0])) + 1;
+        int row = inputs[1] - '0';
+
+        if (!(sanitizeHighlightInput(column) && sanitizeHighlightInput(row))){
+            return false;
+        }
+
+        System.out.println(column + " " + row);
+
+        return true;
     }
 
     public void renderBoard(){
