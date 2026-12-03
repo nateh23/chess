@@ -23,7 +23,6 @@ public class Server {
         final ApplicationService applicationService = new ApplicationService(dataAccess);
         final GameService gameService = new GameService(dataAccess);
         //handlers
-        final WebSocketHandler wsHandler = new WebSocketHandler();
         final ClearHandler clearHandler = new ClearHandler(applicationService);
 
         final RegisterHandler registerHandler = new RegisterHandler(userService);
@@ -33,6 +32,7 @@ public class Server {
         final ListGamesHandler listGamesHandler = new ListGamesHandler(gameService);
         final CreateGameHandler createGameHandler = new CreateGameHandler(gameService);
         final JoinGameHandler joinGameHandler = new JoinGameHandler(gameService);
+        final WebSocketHandler wsHandler = new WebSocketHandler(gameService);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
