@@ -6,6 +6,9 @@ import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.GameService;
 import websocket.commands.UserGameCommand;
+import websocket.messages.NotificationMessage;
+
+import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final ConnectionManager connections = new ConnectionManager();
@@ -34,13 +37,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
             switch(command.getCommandType()) {
                 case UserGameCommand.CommandType.CONNECT -> connectToGame(command,wsMessageContext.session);
+                case UserGameCommand.CommandType.LEAVE -> removeFromGame(command,wsMessageContext.session);
             }
         }catch (Exception ex){
             ex.printStackTrace();
         }
     }
 
-    public void connectToGame(UserGameCommand command, Session session){
+    public void connectToGame(UserGameCommand command, Session session) throws IOException {
+        connections.add(command.getGameID(),session);
+        connections.broadcast(command.getGameID(),session,new NotificationMessage("a player joined the game"));
+    }
 
+    public void removeFromGame(UserGameCommand command, Session session){
+        connections.remove(command.getGameID(),session);
     }
 }

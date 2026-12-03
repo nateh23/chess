@@ -51,6 +51,7 @@ public class ServerFacade {
     public ChessBoard joinGame(String gameListSpot, String teamColorString){
         GameData game = this.httpComm.joinGame(gameListSpot,teamColorString);
         this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID());
+        this.websocketComm.connectToGame();
         return game.game().getBoard();
     }
 }

@@ -1,6 +1,7 @@
 package handlers;
 
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -14,22 +15,25 @@ public class ConnectionManager {
         return connections.computeIfAbsent(gameID,key -> new ArrayList<>());
     }
 
-    public void add(Session session) {
-        connections.put(session, session);
+    public void add(int gameID, Session session) {
+        List<Session> gameSessions = getGameSessions(gameID);
+        gameSessions.add(session);
     }
 
-    public void remove(Session session) {
-        connections.remove(session);
+    public void remove(int gameID, Session session) {
+        List<Session> gameSessions = getGameSessions(gameID);
+        gameSessions.remove(session);
     }
 
-//    public void broadcast(Session excludeSession, Notification notification) throws IOException {
-//        String msg = notification.toString();
-//        for (Session c : connections.values()) {
-//            if (c.isOpen()) {
-//                if (!c.equals(excludeSession)) {
-//                    c.getRemote().sendString(msg);
-//                }
-//            }
-//        }
-//    }
+    public void broadcast(int gameID, Session excludeSession, ServerMessage message) throws IOException {
+        List<Session> gameSessions = getGameSessions(gameID);
+        String msg = message.toString();
+        for (Session c : gameSessions) {
+            if (c.isOpen()) {
+                if (!c.equals(excludeSession)) {
+                    c.getRemote().sendString(msg);
+                }
+            }
+        }
+    }
 }
