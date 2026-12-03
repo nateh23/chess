@@ -34,8 +34,10 @@ public class Client {
         System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE);
         if (this.clientStateLogic.getCurrentState() == ClientStateMachine.ClientState.PreLogin){
             System.out.print("[PRELOGIN] >>> ");
-        }else{
+        }else if (this.clientStateLogic.getCurrentState() == ClientStateMachine.ClientState.PostLogin){
             System.out.print("[POSTLOGIN] >>> ");
+        }else {
+            System.out.print("[INGAME] >>> ");
         }
         resetColor();
     }

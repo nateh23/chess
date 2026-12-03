@@ -21,6 +21,10 @@ public class BoardRenderer {
         this.perspective = perspective;
     }
 
+    public void bakeHighlight(char input){
+        int colNum = columns[0].charAt(0) - input + 1; // 1 for "a"
+    }
+
     public void renderBoard(){
         if (this.board == null || this.perspective == null){
             throw new RuntimeException("Board or Perspective not provided");

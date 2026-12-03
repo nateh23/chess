@@ -66,6 +66,16 @@ public class ClientStateMachine {
     }
 
     //IN GAME FUNCS
+    private String highlightBoard(String[]givenCommand){
+        if (givenCommand.length >= 2){
+            char[] chars = givenCommand[1].toCharArray();
+
+            return "";
+        }else {
+            return cleanErrors("param");
+        }
+    }
+
     private void redrawBoard(){
         renderer.renderBoard();
     }
@@ -199,6 +209,7 @@ public class ClientStateMachine {
                 redrawBoard();
                 yield "";
             }
+            case "highlight" -> highlightBoard(givenCommand);
             default -> cleanErrors("rip");
         };
     }
