@@ -12,10 +12,12 @@ public class ServerFacade {
     String url;
     HttpCommunicator httpComm;
     WebsocketCommunicator websocketComm;
+    ServerMessageObserver observer;
 
-    public ServerFacade(String url) {
+    public ServerFacade(String url, ServerMessageObserver observer) {
         this.url = url;
         this.httpComm = new HttpCommunicator(url);
+        this.observer = observer;
     }
 
     public void clearDatabase(){
@@ -50,7 +52,7 @@ public class ServerFacade {
 
     public ChessBoard joinGame(String gameListSpot, String teamColorString){
         GameData game = this.httpComm.joinGame(gameListSpot,teamColorString);
-        this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID());
+        this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID(),this.observer);
         this.websocketComm.connectToGame();
         return game.game().getBoard();
     }

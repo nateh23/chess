@@ -6,11 +6,23 @@ import model.GameData;
 import model.LoginRequest;
 import model.RegisterRequest;
 import ui.EscapeSequences;
+import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
 
 import java.util.ArrayList;
 import java.util.Objects;
 
-public class ClientStateMachine {
+public class ClientStateMachine implements ServerMessageObserver{
+    @Override
+    public void notify(ServerMessage message) {
+        switch (message.getServerMessageType()){
+            case NOTIFICATION -> System.out.println("notif");
+            case LOAD_GAME -> {
+                System.out.println("Game notif");
+            }
+        }
+    }
+
     public enum ClientState {
         PreLogin,
         PostLogin,
@@ -52,7 +64,7 @@ public class ClientStateMachine {
 
     public ClientStateMachine(String url){
         this.currentState = ClientState.PreLogin;
-        this.facade = new ServerFacade(url);
+        this.facade = new ServerFacade(url,this);
         this.renderer = new BoardRenderer();
     }
 

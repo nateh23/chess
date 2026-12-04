@@ -5,6 +5,7 @@ import dataaccess.InvalidAuthToken;
 import model.*;
 import org.junit.jupiter.api.*;
 import server.Server;
+import websocket.messages.ServerMessage;
 
 
 public class ServerFacadeTests {
@@ -14,10 +15,16 @@ public class ServerFacadeTests {
 
     @BeforeAll
     public static void init() {
+        ServerMessageObserver observer = new ServerMessageObserver() {
+            @Override
+            public void notify(ServerMessage message) {
+
+            }
+        };
         server = new Server();
         var port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
-        facade = new ServerFacade("http://localhost:" + port);
+        facade = new ServerFacade("http://localhost:" + port,observer);
         facade.clearDatabase();
     }
 
