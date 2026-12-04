@@ -1,9 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessMove;
-import chess.ChessPosition;
+import chess.*;
 import com.google.gson.Gson;
 import model.GameData;
 import model.LoginRequest;
@@ -67,7 +64,8 @@ public class ClientStateMachine implements ServerMessageObserver{
     };
 
     String[][]gameCommands = {
-            {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
+            {"move <POSITION (e.g. f5)> <POSITION> <PROMOTION PIECE (e.g. QUEEN)>", " move a piece"},
+            {"highlight <POSITION (e.g. f5)>", "highlight available moves"},
             {"redraw", "redraw the chess board"},
             {"resign", "resign from the game"},
             {"leave", "leave the game"},
@@ -87,6 +85,7 @@ public class ClientStateMachine implements ServerMessageObserver{
         return switch(code){
             case "param" -> "Error: not enough arguments given";
             case "posParam" -> "Error: invalid position on board";
+            case "piece" -> "Error: invalid piece type for promotion";
             default -> "Invalid Command: use help to see commands";
         };
     }
@@ -113,7 +112,17 @@ public class ClientStateMachine implements ServerMessageObserver{
             ChessPosition startingPos = renderer.sanitizer.sanitizeUserInput(givenCommand[1]);
             ChessPosition endingPos = renderer.sanitizer.sanitizeUserInput(givenCommand[2]);
 
-            facade.makeMove(new ChessMove(startingPos,endingPos,null)); //TODO promotion pieces
+            ChessPiece.PieceType promotion = null;
+
+            if (givenCommand.length >= 4){
+                try {
+                    promotion = ChessPiece.PieceType.valueOf(givenCommand[3].toUpperCase());
+                }catch (IllegalArgumentException ex){
+                    return cleanErrors("piece");
+                }
+            }
+
+            facade.makeMove(new ChessMove(startingPos,endingPos,promotion));
             return "";
         }else {
             return cleanErrors("param");
@@ -273,6 +282,7 @@ public class ClientStateMachine implements ServerMessageObserver{
             }
             case "leave" -> leaveGame();
             case "highlight" -> highlightBoard(givenCommand);
+            case "move" -> makeMove(givenCommand);
             case "resign" -> resignGame(givenCommand);
             default -> cleanErrors("rip");
         };
