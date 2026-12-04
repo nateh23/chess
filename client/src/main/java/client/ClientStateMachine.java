@@ -7,6 +7,7 @@ import model.GameData;
 import model.LoginRequest;
 import model.RegisterRequest;
 import ui.EscapeSequences;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
@@ -29,6 +30,10 @@ public class ClientStateMachine implements ServerMessageObserver{
                 LoadGameMessage loadGame = new Gson().fromJson(message, LoadGameMessage.class);
                 renderer.setBoard(loadGame.getGame().getBoard());
                 redrawBoard();
+            }
+            case ERROR -> {
+                ErrorMessage notif = new Gson().fromJson(message, ErrorMessage.class);
+                System.out.println(notif.getMsg());
             }
         }
 

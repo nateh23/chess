@@ -8,6 +8,7 @@ import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.GameService;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 
@@ -44,7 +45,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 case UserGameCommand.CommandType.LEAVE -> removeFromGame(username,game,command,wsMessageContext.session);
             }
         }catch (Exception ex){
-            ex.printStackTrace();
+            String text = ex.getMessage() != null ? ex.getMessage() : "unknown error";
+            connections.directBroadcast(wsMessageContext.session, new ErrorMessage("Error: " + text));
         }
     }
 
