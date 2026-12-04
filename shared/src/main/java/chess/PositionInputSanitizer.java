@@ -9,6 +9,10 @@ public class PositionInputSanitizer {
         return spot >= 1 && spot <= 8;
     };
 
+    public String flipInputToRead(ChessPosition position){
+        return columns[position.getColumn() - 1] + position.getRow();
+    }
+
     public ChessPosition sanitizeUserInput(String input){
         char[] chars = input.toCharArray();
 

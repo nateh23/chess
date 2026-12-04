@@ -2,6 +2,7 @@ package service;
 
 import chess.ChessGame;
 import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.InvalidTeamException;
@@ -50,10 +51,33 @@ public class GameService extends Service{
         return foundGame;
     }
 
-    public void isGameOver(String username, int gameID) throws DataAccessException {
+    public String isGameOver(String username, int gameID) throws DataAccessException {
         GameData foundGame = dataAccess.getGameDataByID(gameID);
 
+        ChessGame.TeamColor possibleVictor = (Objects.equals(username, foundGame.whiteUsername()))
+                ? ChessGame.TeamColor.WHITE
+                : ChessGame.TeamColor.BLACK;
 
+        ChessGame.TeamColor target = (Objects.equals(username, foundGame.whiteUsername()))
+                ? ChessGame.TeamColor.BLACK
+                : ChessGame.TeamColor.WHITE;
+
+        String result = null;
+
+        if (foundGame.game().isInCheckmate(target)){
+            result = target + " is in checkmate, " + possibleVictor + " wins.";
+        }else if (foundGame.game().isInStalemate(target)){
+            result = "Game is in stalemate, match concluded.";
+        } else if (foundGame.game().isInCheck(target)) {
+            return target + " is in check.";
+        }
+
+        if (result != null){
+            foundGame.game().setGameOver(true);
+            dataAccess.updateGame(foundGame.gameID(),foundGame);
+        }
+
+        return result;
     }
 
     public void makeMove(String username, int gameID, ChessMove move) throws DataAccessException {
@@ -74,7 +98,8 @@ public class GameService extends Service{
 
             try {
                 foundGame.game().makeMove(move);
-            }catch (Exception ex){
+                dataAccess.updateGame(foundGame.gameID(),foundGame);
+            }catch (InvalidMoveException ex){
                 String text = ex.getMessage();
                 throw new RuntimeException(text);
             }

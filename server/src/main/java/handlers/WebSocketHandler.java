@@ -1,5 +1,6 @@
 package handlers;
 
+import chess.PositionInputSanitizer;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
@@ -19,6 +20,7 @@ import java.util.Objects;
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final ConnectionManager connections = new ConnectionManager();
     private final GameService gameService;
+    private final PositionInputSanitizer sanitizer = new PositionInputSanitizer();
 
     public WebSocketHandler(GameService gameService){
         this.gameService = gameService;
@@ -43,9 +45,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
             switch(command.getCommandType()) {
                 case CONNECT -> connectToGame(username,game,command,wsMessageContext.session);
-                case LEAVE -> removeFromGame(username,game,command,wsMessageContext.session);
-                case MAKE_MOVE -> makeMove(username,game,new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class),wsMessageContext.session);
-                case RESIGN -> resignGame(username,game,command,wsMessageContext.session);
+                case LEAVE -> removeFromGame(username,command,wsMessageContext.session);
+                case MAKE_MOVE -> makeMove(username,new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class),wsMessageContext.session);
+                case RESIGN -> resignGame(username,command,wsMessageContext.session);
             }
         }catch (Exception ex){
             String text = ex.getMessage() != null ? ex.getMessage() : "unknown error";
@@ -69,19 +71,33 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " " + role));
     }
 
-    public void removeFromGame(String username, GameData game, UserGameCommand command, Session session) throws IOException, DataAccessException {
-        gameService.leaveGame(username,game.gameID());
+    public void removeFromGame(String username, UserGameCommand command, Session session) throws IOException, DataAccessException {
+        gameService.leaveGame(username,command.getGameID());
 
         connections.remove(command.getGameID(),session);
         connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has left the game"));
     }
 
-    public void makeMove(String username, GameData game, MakeMoveCommand command, Session session) throws DataAccessException {
-        gameService.makeMove(username,game.gameID(),command.getMove());
+    public void makeMove(String username, MakeMoveCommand command, Session session) throws DataAccessException, IOException {
+        gameService.makeMove(username,command.getGameID(),command.getMove());
+        connections.broadcastToGame(command.getGameID(),session, new NotificationMessage(
+                username + " makes move " +
+                        sanitizer.flipInputToRead(command.getMove().getStartPosition()) + " to " +
+                        sanitizer.flipInputToRead(command.getMove().getEndPosition())
+        ));
+
+        GameData game = gameService.validateGameExists(command.getGameID());
+        connections.broadcastToGame(command.getGameID(),null,new LoadGameMessage(game.game()));
+
+        String gameOverCheck = gameService.isGameOver(username,command.getGameID());
+
+        if (gameOverCheck != null){
+            connections.broadcastToGame(command.getGameID(),null,new NotificationMessage(gameOverCheck));
+        }
     }
 
-    public void resignGame(String username, GameData game, UserGameCommand command, Session session) throws DataAccessException, IOException {
-        gameService.resignGame(username,game.gameID());
+    public void resignGame(String username, UserGameCommand command, Session session) throws DataAccessException, IOException {
+        gameService.resignGame(username,command.getGameID());
         connections.broadcastToGame(command.getGameID(),null,new NotificationMessage(username + " has resigned from the game"));
     }
 }
