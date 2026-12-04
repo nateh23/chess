@@ -225,7 +225,7 @@ public class ChessGame {
             TeamColor otherTeam = (this.getTeamTurn() == TeamColor.WHITE)? TeamColor.BLACK : TeamColor.WHITE;
             this.setTeamTurn(otherTeam);
         }else{
-            throw new InvalidMoveException("that was dumb");
+            throw new InvalidMoveException("Illegal move attempted.");
         }
     }
 
