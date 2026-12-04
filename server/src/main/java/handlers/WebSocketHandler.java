@@ -7,6 +7,7 @@ import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.GameService;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -41,8 +42,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             String username = gameService.validateAuthToken(command.getAuthToken());
 
             switch(command.getCommandType()) {
-                case UserGameCommand.CommandType.CONNECT -> connectToGame(username,game,command,wsMessageContext.session);
-                case UserGameCommand.CommandType.LEAVE -> removeFromGame(username,game,command,wsMessageContext.session);
+                case CONNECT -> connectToGame(username,game,command,wsMessageContext.session);
+                case LEAVE -> removeFromGame(username,game,command,wsMessageContext.session);
+                case MAKE_MOVE -> makeMove(username,game,new Gson().fromJson(wsMessageContext.message(), MakeMoveCommand.class),wsMessageContext.session);
+                case RESIGN -> resignGame(username,game,command,wsMessageContext.session);
             }
         }catch (Exception ex){
             String text = ex.getMessage() != null ? ex.getMessage() : "unknown error";
@@ -71,5 +74,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         connections.remove(command.getGameID(),session);
         connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has left the game"));
+    }
+
+    public void makeMove(String username, GameData game, MakeMoveCommand command, Session session){
+
+    }
+
+    public void resignGame(String username, GameData game, UserGameCommand command, Session session) throws DataAccessException, IOException {
+        gameService.resignGame(username,game.gameID());
+        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has resigned from the game"));
     }
 }

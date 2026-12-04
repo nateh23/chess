@@ -67,6 +67,7 @@ public class ClientStateMachine implements ServerMessageObserver{
     String[][]gameCommands = {
             {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
             {"redraw", "redraw the chess board"},
+            {"resign", "resign from the game"},
             {"leave", "leave the game"},
     };
 
@@ -118,6 +119,11 @@ public class ClientStateMachine implements ServerMessageObserver{
         facade.leaveGame();
         currentState = ClientState.PostLogin;
         return "Successfully exited game.";
+    }
+
+    private String resignGame(String[]givenCommand){
+        facade.resignGame();
+        return "You resigned the game.";
     }
 
     private void redrawBoard(){
@@ -253,6 +259,7 @@ public class ClientStateMachine implements ServerMessageObserver{
             }
             case "leave" -> leaveGame();
             case "highlight" -> highlightBoard(givenCommand);
+            case "resign" -> resignGame(givenCommand);
             default -> cleanErrors("rip");
         };
     }

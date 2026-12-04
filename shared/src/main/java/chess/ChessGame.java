@@ -18,6 +18,10 @@ public class ChessGame {
     private ChessBoard dummyBoard;
     TeamColor currentTeamTurn;
 
+    private boolean gameOver = false;
+    public boolean isGameOver() { return this.gameOver; }
+    public void setGameOver(boolean gameOver) { this.gameOver = gameOver; };
+
     /**
      * nates functions to make this not suck
      * im kinda curious if we can use the same pieces here, since pieces don't really care what pos or board they are on

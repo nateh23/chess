@@ -1,6 +1,5 @@
 package service;
 
-import chess.ChessBoard;
 import chess.ChessGame;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
@@ -50,7 +49,29 @@ public class GameService extends Service{
         return foundGame;
     }
 
-    public boolean leaveGame(String username, int gameID) throws DataAccessException {
+    public void resignGame(String username, int gameID) throws DataAccessException {
+        GameData foundGame = dataAccess.getGameDataByID(gameID);
+
+        if (foundGame == null){
+            throw new DataAccessException("Invalid gameID");
+        }
+
+        if (foundGame.game().isGameOver()){
+            throw new RuntimeException("Game is over");
+        }
+
+        if (
+                Objects.equals(foundGame.blackUsername(), username) ||
+                        Objects.equals(foundGame.whiteUsername(), username)
+        ){
+            foundGame.game().setGameOver(true);
+            dataAccess.updateGame(foundGame.gameID(),foundGame);
+        }else{
+            throw new RuntimeException("Invalid role to resign from game with");
+        }
+    }
+
+    public void leaveGame(String username, int gameID) throws DataAccessException {
         GameData foundGame = dataAccess.getGameDataByID(gameID);
 
         if (foundGame == null){
@@ -68,10 +89,8 @@ public class GameService extends Service{
                     foundGame.gameName(),
                     foundGame.game());
             dataAccess.updateGame(updatedGame.gameID(),updatedGame);
-            return true;
         }
 
-        return false;
     }
 
     public void joinGame(JoinGameRequest request) throws DataAccessException{
