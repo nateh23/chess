@@ -1,9 +1,11 @@
 package client;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.ConnectCommand;
 import websocket.commands.LeaveCommand;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.ResignCommand;
 import websocket.messages.ServerMessage;
 
@@ -70,6 +72,15 @@ public class WebsocketCommunicator extends Endpoint {
     public void resignFromGame(){
         try {
             ResignCommand cmd = new ResignCommand(this.auth,this.gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(cmd));
+        }catch (Exception ex){
+            throw new ResponseException(ex.getMessage());
+        }
+    }
+
+    public void makeMove(ChessMove move){
+        try {
+            MakeMoveCommand cmd = new MakeMoveCommand(this.auth,this.gameID, move);
             this.session.getBasicRemote().sendText(new Gson().toJson(cmd));
         }catch (Exception ex){
             throw new ResponseException(ex.getMessage());

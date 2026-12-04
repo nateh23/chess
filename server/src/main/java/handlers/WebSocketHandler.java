@@ -76,12 +76,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has left the game"));
     }
 
-    public void makeMove(String username, GameData game, MakeMoveCommand command, Session session){
-
+    public void makeMove(String username, GameData game, MakeMoveCommand command, Session session) throws DataAccessException {
+        gameService.makeMove(username,game.gameID(),command.getMove());
     }
 
     public void resignGame(String username, GameData game, UserGameCommand command, Session session) throws DataAccessException, IOException {
         gameService.resignGame(username,game.gameID());
-        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has resigned from the game"));
+        connections.broadcastToGame(command.getGameID(),null,new NotificationMessage(username + " has resigned from the game"));
     }
 }

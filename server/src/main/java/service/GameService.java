@@ -1,6 +1,7 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.InvalidTeamException;
@@ -47,6 +48,44 @@ public class GameService extends Service{
         }
 
         return foundGame;
+    }
+
+    public void isGameOver(String username, int gameID) throws DataAccessException {
+        GameData foundGame = dataAccess.getGameDataByID(gameID);
+
+
+    }
+
+    public void makeMove(String username, int gameID, ChessMove move) throws DataAccessException {
+        GameData foundGame = dataAccess.getGameDataByID(gameID);
+
+        if (foundGame == null){
+            throw new DataAccessException("Invalid gameID");
+        }
+
+        if (foundGame.game().isGameOver()){
+            throw new RuntimeException("Game is over");
+        }
+
+        if ((Objects.equals(foundGame.blackUsername(), username)
+                && foundGame.game().getTeamTurn() == ChessGame.TeamColor.BLACK) ||
+            (Objects.equals(foundGame.whiteUsername(), username)
+                && foundGame.game().getTeamTurn() == ChessGame.TeamColor.WHITE)) {
+
+            try {
+                foundGame.game().makeMove(move);
+            }catch (Exception ex){
+                String text = ex.getMessage();
+                throw new RuntimeException(text);
+            }
+
+        } else {
+            if (!(Objects.equals(foundGame.blackUsername(), username) || Objects.equals(foundGame.whiteUsername(), username))) {
+                throw new RuntimeException("Need to be a player to make a move.");
+            } else {
+                throw new RuntimeException("It is not currently your turn.");
+            }
+        }
     }
 
     public void resignGame(String username, int gameID) throws DataAccessException {

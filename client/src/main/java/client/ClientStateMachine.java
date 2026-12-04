@@ -2,6 +2,8 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import model.GameData;
 import model.LoginRequest;
@@ -106,6 +108,18 @@ public class ClientStateMachine implements ServerMessageObserver{
     }
 
     //IN GAME FUNCS
+    private String makeMove(String[]givenCommand){
+        if (givenCommand.length >= 3){
+            ChessPosition startingPos = renderer.sanitizer.sanitizeUserInput(givenCommand[1]);
+            ChessPosition endingPos = renderer.sanitizer.sanitizeUserInput(givenCommand[2]);
+
+            facade.makeMove(new ChessMove(startingPos,endingPos,null)); //TODO promotion pieces
+            return "";
+        }else {
+            return cleanErrors("param");
+        }
+    }
+
     private String highlightBoard(String[]givenCommand){
         if (givenCommand.length >= 2){
             renderer.bakeHighlight(givenCommand[1]);

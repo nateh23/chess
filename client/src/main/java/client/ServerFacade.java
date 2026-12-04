@@ -2,6 +2,8 @@ package client;
 
 
 import chess.ChessBoard;
+import chess.ChessMove;
+import chess.ChessPosition;
 import model.GameData;
 import model.LoginRequest;
 import model.RegisterRequest;
@@ -65,5 +67,9 @@ public class ServerFacade {
 
     public void resignGame(){
         this.websocketComm.resignFromGame();
+    }
+
+    public void makeMove(ChessMove move){
+        this.websocketComm.makeMove(move);
     }
 }

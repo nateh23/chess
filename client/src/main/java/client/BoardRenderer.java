@@ -15,7 +15,7 @@ public class BoardRenderer {
 
     private ChessGame.TeamColor perspective;
     private ChessBoard board;
-    private PositionInputSanitizer sanitizer = new PositionInputSanitizer();
+    public PositionInputSanitizer sanitizer = new PositionInputSanitizer();
 
     public void setBoard(ChessBoard board){
         this.board = board;
