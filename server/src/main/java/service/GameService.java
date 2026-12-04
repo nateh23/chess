@@ -40,12 +40,14 @@ public class GameService extends Service{
         return new CreateGameResult(gameData.gameID(), gameData.game());
     }
 
-    public void validateGameExists(int gameID) throws DataAccessException {
+    public GameData validateGameExists(int gameID) throws DataAccessException {
         GameData foundGame = dataAccess.getGameDataByID(gameID);
 
         if (foundGame == null){
             throw new DataAccessException("Invalid gameID");
         }
+
+        return foundGame;
     }
 
     public void joinGame(JoinGameRequest request) throws DataAccessException{

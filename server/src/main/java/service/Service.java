@@ -12,12 +12,14 @@ public class Service {
         this.dataAccess = dataAccess;
     }
 
-    public void validateAuthToken(String authToken) throws DataAccessException {
+    public String validateAuthToken(String authToken) throws DataAccessException {
         String username = this.dataAccess.getAuth(authToken);
 
         if(username == null){
             throw new InvalidAuthToken("Auth token does not exist");
         }
+
+        return username;
     }
 
     public void validateNotNull(Request request) throws DataAccessException {

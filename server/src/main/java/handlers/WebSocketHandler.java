@@ -2,6 +2,7 @@ package handlers;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.*;
+import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.GameService;
@@ -9,6 +10,7 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.NotificationMessage;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final ConnectionManager connections = new ConnectionManager();
@@ -32,24 +34,34 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     public void handleMessage(@NotNull WsMessageContext wsMessageContext) throws Exception {
         try {
             UserGameCommand command = new Gson().fromJson(wsMessageContext.message(), UserGameCommand.class);
-            gameService.validateGameExists(command.getGameID());
-            gameService.validateAuthToken(command.getAuthToken());
+            GameData game = gameService.validateGameExists(command.getGameID());
+            String username = gameService.validateAuthToken(command.getAuthToken());
 
             switch(command.getCommandType()) {
-                case UserGameCommand.CommandType.CONNECT -> connectToGame(command,wsMessageContext.session);
-                case UserGameCommand.CommandType.LEAVE -> removeFromGame(command,wsMessageContext.session);
+                case UserGameCommand.CommandType.CONNECT -> connectToGame(username,game,command,wsMessageContext.session);
+                case UserGameCommand.CommandType.LEAVE -> removeFromGame(username,command,wsMessageContext.session);
             }
         }catch (Exception ex){
             ex.printStackTrace();
         }
     }
 
-    public void connectToGame(UserGameCommand command, Session session) throws IOException {
+    public void connectToGame(String username, GameData game, UserGameCommand command, Session session) throws IOException {
+        String role;
+
+        if (Objects.equals(username, game.whiteUsername())){
+            role = "joined as WHITE";
+        }else if (Objects.equals(username, game.blackUsername())){
+            role = "joined as BLACK";
+        }else{
+            role = "began observing";
+        }
+
         connections.add(command.getGameID(),session);
-        connections.broadcast(command.getGameID(),session,new NotificationMessage("a player joined the game"));
+        connections.broadcast(command.getGameID(),session,new NotificationMessage(username + role));
     }
 
-    public void removeFromGame(UserGameCommand command, Session session){
+    public void removeFromGame(String username, UserGameCommand command, Session session){
         connections.remove(command.getGameID(),session);
     }
 }
