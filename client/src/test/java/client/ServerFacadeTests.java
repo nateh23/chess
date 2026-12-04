@@ -1,5 +1,7 @@
 package client;
 
+import chess.ChessMove;
+import chess.ChessPosition;
 import dataaccess.DataAccessException;
 import dataaccess.InvalidAuthToken;
 import model.*;
@@ -39,16 +41,6 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void makeABunchOfEmptyGames(){
-        facade.registerUser(new RegisterRequest("tim","tim","tim"));
-        facade.createGame("a");
-        facade.createGame("b");
-        facade.createGame("c");
-        facade.createGame("d");
-        facade.createGame("e");
-    }
-
-    @Test
     public void coverageTest() {
         Assertions.assertAll(
                 () -> Assertions.assertThrows(ResponseException.class, () -> facade.listGames()),
@@ -81,6 +73,12 @@ public class ServerFacadeTests {
         facade.createGame("no");
         facade.observeGame("2");
         facade.joinGame("1","BLACK");
+        facade.leaveGame();
+
+        facade.createGame("bruh");
+        facade.joinGame("3","BLACK");
+        facade.resignGame();
+        facade.makeMove(new ChessMove(new ChessPosition(2,3), new ChessPosition(4,5),null));
     }
 
 }
