@@ -46,14 +46,14 @@ public class ServerFacade {
         this.httpComm.createGame(gameName);
     }
 
-    public ChessBoard observeGame(String gameListSpot) {
-        return this.httpComm.observeGame(gameListSpot);
+    public void observeGame(String gameListSpot) {
+        this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),httpComm.getGame(gameListSpot).gameID(),this.observer);
+        this.websocketComm.connectToGame();
     }
 
-    public ChessBoard joinGame(String gameListSpot, String teamColorString){
+    public void joinGame(String gameListSpot, String teamColorString){
         GameData game = this.httpComm.joinGame(gameListSpot,teamColorString);
         this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID(),this.observer);
         this.websocketComm.connectToGame();
-        return game.game().getBoard();
     }
 }

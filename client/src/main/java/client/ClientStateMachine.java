@@ -114,11 +114,9 @@ public class ClientStateMachine implements ServerMessageObserver{
     //POST LOGIN FUNCS
     private String joinGame(String[]givenCommand){
         if (givenCommand.length >= 3){
-            ChessBoard board = facade.joinGame(givenCommand[1],givenCommand[2]);
             ChessGame.TeamColor colorView = Objects.equals(givenCommand[2], "WHITE") ?
                     ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK;
-
-            renderer.setBoard(board);
+            facade.joinGame(givenCommand[1],givenCommand[2]);
             renderer.setColor(colorView);
 
             currentState = ClientState.ChessGame;
@@ -130,10 +128,10 @@ public class ClientStateMachine implements ServerMessageObserver{
 
     private String observeGame(String[]givenCommand){
         if (givenCommand.length >= 2){
-            ChessBoard board = facade.observeGame(givenCommand[1]);
-            renderer.setBoard(board);
             renderer.setColor(ChessGame.TeamColor.WHITE);
-            renderer.renderBoard();
+            facade.observeGame(givenCommand[1]);
+
+            currentState = ClientState.Observe;
             return "";
         }else {
             return cleanErrors("param");

@@ -92,7 +92,7 @@ public class HttpCommunicator {
         handleResponse(response,CreateGameResult.class);
     }
 
-    private GameData getGame(String gameListSpot){
+    public GameData getGame(String gameListSpot){
         try {
             listGames(); //force update list to verify we have server list
 
@@ -101,13 +101,6 @@ public class HttpCommunicator {
         } catch (Exception e) {
             throw new ResponseException("Client Error: Invalid game request");
         }
-    }
-
-    public ChessBoard observeGame(String gameListSpot) {
-        verifyAuth();
-        GameData game = getGame(gameListSpot);
-
-        return game.game().getBoard();
     }
 
     public GameData joinGame(String gameListSpot, String teamColorString){
