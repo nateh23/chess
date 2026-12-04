@@ -1,5 +1,6 @@
 package handlers;
 
+import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ServerMessage;
 
@@ -26,11 +27,15 @@ public class ConnectionManager {
     }
 
     public void broadcast(int gameID, Session excludeSession, ServerMessage message) throws IOException {
+        System.out.println("boradcast");
         List<Session> gameSessions = getGameSessions(gameID);
-        String msg = message.toString();
+        String msg = new Gson().toJson(message);
         for (Session c : gameSessions) {
+            System.out.println("boradcasting to...");
             if (c.isOpen()) {
+                System.out.println("is open!");
                 if (!c.equals(excludeSession)) {
+                    System.out.println("SENT!");
                     c.getRemote().sendString(msg);
                 }
             }
