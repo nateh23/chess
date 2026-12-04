@@ -59,6 +59,7 @@ public class ServerFacade {
 
     public void leaveGame(){
         this.websocketComm.disconnectFromGame();
+        this.websocketComm.cleanSocket();
         this.websocketComm = null;
     }
 }

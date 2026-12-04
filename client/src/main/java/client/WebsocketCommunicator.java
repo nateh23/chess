@@ -36,6 +36,14 @@ public class WebsocketCommunicator extends Endpoint {
         }
     }
 
+    public void cleanSocket(){
+        try {
+            this.session.close();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }

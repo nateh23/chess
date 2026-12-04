@@ -64,7 +64,7 @@ public class GameService extends Service{
             GameData updatedGame = new GameData(
                     foundGame.gameID(),
                     (Objects.equals(foundGame.whiteUsername(), username)) ? null: foundGame.whiteUsername(),
-                    (Objects.equals(foundGame.whiteUsername(), username)) ? null: foundGame.blackUsername(),
+                    (Objects.equals(foundGame.blackUsername(), username)) ? null: foundGame.blackUsername(),
                     foundGame.gameName(),
                     foundGame.game());
             dataAccess.updateGame(updatedGame.gameID(),updatedGame);

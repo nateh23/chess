@@ -61,12 +61,14 @@ public class ClientStateMachine implements ServerMessageObserver{
 
     String[][]gameCommands = {
             {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
-            {"redraw", "redraw the chess board"}
+            {"redraw", "redraw the chess board"},
+            {"leave", "leave the game"},
     };
 
     String[][]observeCommands = {
             {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
-            {"redraw", "redraw the chess board"}
+            {"redraw", "redraw the chess board"},
+            {"leave", "leave the game"},
     };
 
     private ClientState currentState;
@@ -253,7 +255,7 @@ public class ClientStateMachine implements ServerMessageObserver{
     private String evalObserver(String[]givenCommand){
         return switch (givenCommand[0]) {
             case "help" -> {
-                printCommands(gameCommands);
+                printCommands(observeCommands);
                 yield "";
             }
             case "redraw" -> {
