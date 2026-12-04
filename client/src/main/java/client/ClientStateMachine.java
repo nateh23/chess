@@ -7,6 +7,7 @@ import model.GameData;
 import model.LoginRequest;
 import model.RegisterRequest;
 import ui.EscapeSequences;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
@@ -24,7 +25,10 @@ public class ClientStateMachine implements ServerMessageObserver{
                 System.out.println(notif.getMsg());
             }
             case LOAD_GAME -> {
-                System.out.println("Game notif");
+                System.out.println();
+                LoadGameMessage loadGame = new Gson().fromJson(message, LoadGameMessage.class);
+                renderer.setBoard(loadGame.getGame().getBoard());
+                redrawBoard();
             }
         }
 
@@ -110,7 +114,7 @@ public class ClientStateMachine implements ServerMessageObserver{
 
             renderer.setBoard(board);
             renderer.setColor(colorView);
-            renderer.renderBoard();
+
             currentState = ClientState.ChessGame;
             return "";
         }else {

@@ -7,6 +7,7 @@ import org.eclipse.jetty.websocket.api.Session;
 import org.jetbrains.annotations.NotNull;
 import service.GameService;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 
 import java.io.IOException;
@@ -58,7 +59,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
 
         connections.add(command.getGameID(),session);
-        connections.broadcast(command.getGameID(),session,new NotificationMessage(username + role));
+        connections.directBroadcast(session,new LoadGameMessage(game.game()));
+        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + role));
     }
 
     public void removeFromGame(String username, UserGameCommand command, Session session){

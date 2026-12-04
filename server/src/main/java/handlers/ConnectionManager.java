@@ -26,7 +26,7 @@ public class ConnectionManager {
         gameSessions.remove(session);
     }
 
-    public void broadcast(int gameID, Session excludeSession, ServerMessage message) throws IOException {
+    public void broadcastToGame(int gameID, Session excludeSession, ServerMessage message) throws IOException {
         List<Session> gameSessions = getGameSessions(gameID);
         String msg = new Gson().toJson(message);
         for (Session c : gameSessions) {
@@ -35,6 +35,13 @@ public class ConnectionManager {
                     c.getRemote().sendString(msg);
                 }
             }
+        }
+    }
+
+    public void directBroadcast(Session session, ServerMessage message) throws IOException {
+        String msg = new Gson().toJson(message);
+        if (session.isOpen()) {
+            session.getRemote().sendString(msg);
         }
     }
 }
