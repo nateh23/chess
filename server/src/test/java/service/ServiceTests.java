@@ -150,13 +150,46 @@ public class ServiceTests {
             @Override public boolean isInStalemate(TeamColor c) { return true; }
         };
 
+        ChessGame fakeCheckmate = new ChessGame() {
+            @Override public boolean isInCheckmate(TeamColor c) { return true; }
+            @Override public boolean isInStalemate(TeamColor c) { return false; }
+        };
+
+        ChessGame allGood = new ChessGame() {
+            @Override public boolean isInCheckmate(TeamColor c) { return false; }
+            @Override public boolean isInStalemate(TeamColor c) { return false; }
+        };
+
+        ChessGame inCheck = new ChessGame() {
+            @Override public boolean isInCheckmate(TeamColor c) { return false; }
+            @Override public boolean isInStalemate(TeamColor c) { return false; }
+            @Override public boolean isInCheck(TeamColor c) { return true; }
+        };
+
         DataAccess dataAccess = new MemoryDataAccess();
         GameService gameService = new GameService(dataAccess);
         dataAccess.addGameData(new GameData(1, "white", "black", "test", fakeStalemate));
+        dataAccess.addGameData(new GameData(2, "white", "black", "test", fakeCheckmate));
+        dataAccess.addGameData(new GameData(3, "white", "black", "test", allGood));
+        dataAccess.addGameData(new GameData(4, "white", "black", "test", inCheck));
 
         String result = gameService.isGameOver("white", 1);
+        String result2 = gameService.isGameOver("white", 2);
+        String result3 = gameService.isGameOver("white", 3);
+        String result4 = gameService.isGameOver("white", 4);
 
         assertNotNull(result);
+        assertNotNull(result2);
+        assertNotNull(result4);
+        assertNull(result3);
         assertTrue(dataAccess.getGameDataByID(1).game().isGameOver());
+        assertTrue(dataAccess.getGameDataByID(2).game().isGameOver());
+        assertFalse(dataAccess.getGameDataByID(3).game().isGameOver());
+        assertFalse(dataAccess.getGameDataByID(4).game().isGameOver());
+
+        gameService.isGameOver("black", 1);
+        gameService.isGameOver("black", 2);
+        gameService.isGameOver("black", 3);
+        gameService.isGameOver("black", 4);
     }
 }
