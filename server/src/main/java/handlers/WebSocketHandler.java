@@ -87,9 +87,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ));
 
         GameData game = gameService.validateGameExists(command.getGameID());
-        connections.broadcastToGame(command.getGameID(),null,new LoadGameMessage(game.game()));
-
         String gameOverCheck = gameService.isGameOver(username,command.getGameID());
+
+        connections.broadcastToGame(command.getGameID(),null,new LoadGameMessage(game.game()));
 
         if (gameOverCheck != null){
             connections.broadcastToGame(command.getGameID(),null,new NotificationMessage(gameOverCheck));

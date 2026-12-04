@@ -1,4 +1,5 @@
 package service;
+import chess.ChessGame;
 import dataaccess.*;
 import model.*;
 import org.junit.jupiter.api.Assertions;
@@ -119,13 +120,16 @@ public class ServiceTests {
         JoinGameRequest fakeTeamRequest = new JoinGameRequest(userResultOne.authToken(),"GREEN",1);
         JoinGameRequest fakeGameIDRequest = new JoinGameRequest(userResultOne.authToken(),"WHITE",2);
 
+        gameService.validateGameExists(1);
+
         Assertions.assertAll(
                 () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(nullRequestOne)),
                 () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(nullRequestTwo)),
                 () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(nullRequestThree)),
                 () -> Assertions.assertThrows(InvalidAuthToken.class, () -> gameService.joinGame(evilAuthRequest)),
                 () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(fakeTeamRequest)),
-                () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(fakeGameIDRequest))
+                () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.joinGame(fakeGameIDRequest)),
+                () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.validateGameExists(0))
         );
 
         gameService.joinGame(goodRequestOne);
@@ -135,5 +139,24 @@ public class ServiceTests {
         gameService.joinGame(goodRequestThree);
 
         Assertions.assertThrows(InvalidTeamException.class, () -> gameService.joinGame(goodRequestFour));
+    }
+
+    //ive made a grave error
+    @Test
+    @DisplayName("GameServiceTests")
+    public void gameServiceTestExtended() throws DataAccessException {
+        ChessGame fakeStalemate = new ChessGame() {
+            @Override public boolean isInCheckmate(TeamColor c) { return false; }
+            @Override public boolean isInStalemate(TeamColor c) { return true; }
+        };
+
+        DataAccess dataAccess = new MemoryDataAccess();
+        GameService gameService = new GameService(dataAccess);
+        dataAccess.addGameData(new GameData(1, "white", "black", "test", fakeStalemate));
+
+        String result = gameService.isGameOver("white", 1);
+
+        assertNotNull(result);
+        assertTrue(dataAccess.getGameDataByID(1).game().isGameOver());
     }
 }
