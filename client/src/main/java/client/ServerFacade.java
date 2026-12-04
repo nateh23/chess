@@ -56,4 +56,9 @@ public class ServerFacade {
         this.websocketComm = new WebsocketCommunicator(url,httpComm.getAuthToken(),game.gameID(),this.observer);
         this.websocketComm.connectToGame();
     }
+
+    public void leaveGame(){
+        this.websocketComm.disconnectFromGame();
+        this.websocketComm = null;
+    }
 }

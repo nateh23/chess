@@ -107,6 +107,12 @@ public class ClientStateMachine implements ServerMessageObserver{
         }
     }
 
+    private String leaveGame(){
+        facade.leaveGame();
+        currentState = ClientState.PostLogin;
+        return "Successfully exited game.";
+    }
+
     private void redrawBoard(){
         renderer.renderBoard();
     }
@@ -238,6 +244,7 @@ public class ClientStateMachine implements ServerMessageObserver{
                 redrawBoard();
                 yield "";
             }
+            case "leave" -> leaveGame();
             case "highlight" -> highlightBoard(givenCommand);
             default -> cleanErrors("rip");
         };
@@ -253,6 +260,7 @@ public class ClientStateMachine implements ServerMessageObserver{
                 redrawBoard();
                 yield "";
             }
+            case "leave" -> leaveGame();
             case "highlight" -> highlightBoard(givenCommand);
             default -> cleanErrors("rip");
         };

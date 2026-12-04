@@ -50,6 +50,30 @@ public class GameService extends Service{
         return foundGame;
     }
 
+    public boolean leaveGame(String username, int gameID) throws DataAccessException {
+        GameData foundGame = dataAccess.getGameDataByID(gameID);
+
+        if (foundGame == null){
+            throw new DataAccessException("Invalid gameID");
+        }
+
+        if (
+                Objects.equals(foundGame.blackUsername(), username) ||
+                Objects.equals(foundGame.whiteUsername(), username)
+        ){
+            GameData updatedGame = new GameData(
+                    foundGame.gameID(),
+                    (Objects.equals(foundGame.whiteUsername(), username)) ? null: foundGame.whiteUsername(),
+                    (Objects.equals(foundGame.whiteUsername(), username)) ? null: foundGame.blackUsername(),
+                    foundGame.gameName(),
+                    foundGame.game());
+            dataAccess.updateGame(updatedGame.gameID(),updatedGame);
+            return true;
+        }
+
+        return false;
+    }
+
     public void joinGame(JoinGameRequest request) throws DataAccessException{
         validateNotNull(request);
         validateAuthToken(request.authToken());

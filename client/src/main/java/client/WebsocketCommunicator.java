@@ -3,6 +3,7 @@ package client;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import websocket.commands.ConnectCommand;
+import websocket.commands.LeaveCommand;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -42,6 +43,15 @@ public class WebsocketCommunicator extends Endpoint {
     public void connectToGame(){
         try {
             ConnectCommand cmd = new ConnectCommand(this.auth,this.gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(cmd));
+        }catch (Exception ex){
+            throw new ResponseException(ex.getMessage());
+        }
+    }
+
+    public void disconnectFromGame(){
+        try {
+            LeaveCommand cmd = new LeaveCommand(this.auth,this.gameID);
             this.session.getBasicRemote().sendText(new Gson().toJson(cmd));
         }catch (Exception ex){
             throw new ResponseException(ex.getMessage());

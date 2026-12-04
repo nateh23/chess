@@ -1,6 +1,7 @@
 package handlers;
 
 import com.google.gson.Gson;
+import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
@@ -40,7 +41,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
             switch(command.getCommandType()) {
                 case UserGameCommand.CommandType.CONNECT -> connectToGame(username,game,command,wsMessageContext.session);
-                case UserGameCommand.CommandType.LEAVE -> removeFromGame(username,command,wsMessageContext.session);
+                case UserGameCommand.CommandType.LEAVE -> removeFromGame(username,game,command,wsMessageContext.session);
             }
         }catch (Exception ex){
             ex.printStackTrace();
@@ -60,10 +61,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         connections.add(command.getGameID(),session);
         connections.directBroadcast(session,new LoadGameMessage(game.game()));
-        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + role));
+        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " " + role));
     }
 
-    public void removeFromGame(String username, UserGameCommand command, Session session){
+    public void removeFromGame(String username, GameData game, UserGameCommand command, Session session) throws IOException, DataAccessException {
+        gameService.leaveGame(username,game.gameID());
+
         connections.remove(command.getGameID(),session);
+        connections.broadcastToGame(command.getGameID(),session,new NotificationMessage(username + " has left the game"));
     }
 }
