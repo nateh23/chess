@@ -17,7 +17,7 @@ public class ServerFacadeTests {
     public static void init() {
         ServerMessageObserver observer = new ServerMessageObserver() {
             @Override
-            public void notify(ServerMessage message) {
+            public void notify(String message) {
 
             }
         };

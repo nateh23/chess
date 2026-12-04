@@ -2,6 +2,7 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import com.google.gson.Gson;
 import model.GameData;
 import model.LoginRequest;
 import model.RegisterRequest;
@@ -14,13 +15,21 @@ import java.util.Objects;
 
 public class ClientStateMachine implements ServerMessageObserver{
     @Override
-    public void notify(ServerMessage message) {
-        switch (message.getServerMessageType()){
-            case NOTIFICATION -> System.out.println("notif");
+    public void notify(String message) {
+        ServerMessage baseMessage = new Gson().fromJson(message, ServerMessage.class);
+
+        switch (baseMessage.getServerMessageType()){
+            case NOTIFICATION -> {
+                NotificationMessage notif = new Gson().fromJson(message, NotificationMessage.class);
+                System.out.println(notif.getMsg());
+            }
             case LOAD_GAME -> {
                 System.out.println("Game notif");
             }
         }
+
+        System.out.println();
+        printPrompt();
     }
 
     public enum ClientState {
@@ -242,6 +251,22 @@ public class ClientStateMachine implements ServerMessageObserver{
         }
     }
 
+    public void printPrompt(){
+        System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE);
+        if (this.currentState == ClientStateMachine.ClientState.PreLogin){
+            System.out.print("[PRELOGIN] >>> ");
+        }else if (this.currentState == ClientStateMachine.ClientState.PostLogin){
+            System.out.print("[POSTLOGIN] >>> ");
+        }else {
+            System.out.print("[INGAME] >>> ");
+        }
+        resetColor();
+    }
+
+    private void resetColor(){
+        System.out.print(EscapeSequences.RESET_TEXT_COLOR);
+        System.out.print(EscapeSequences.RESET_BG_COLOR);
+    }
 
     public ClientState getCurrentState(){
         return this.currentState;

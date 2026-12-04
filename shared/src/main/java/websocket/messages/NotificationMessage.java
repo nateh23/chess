@@ -6,4 +6,8 @@ public class NotificationMessage extends ServerMessage{
         super(ServerMessageType.NOTIFICATION);
         this.msg = providedMessage;
     }
+
+    public String getMsg(){
+        return this.msg;
+    }
 }
