@@ -145,7 +145,7 @@ public class ServiceTests {
 
     //ive made a grave error
     @Test
-    @DisplayName("GameServiceTests")
+    @DisplayName("game over")
     public void gameServiceTestExtended() throws DataAccessException {
         ChessGame fakeStalemate = new ChessGame() {
             @Override public boolean isInCheckmate(TeamColor c) { return false; }
@@ -196,7 +196,7 @@ public class ServiceTests {
     }
 
     @Test
-    @DisplayName("GameServiceTests")
+    @DisplayName("make move")
     public void makeMove() throws DataAccessException {
         ChessGame gameOver = new ChessGame() {
             @Override public boolean isGameOver() { return true; }
@@ -252,6 +252,28 @@ public class ServiceTests {
                                 null))
                 )
         );
+    }
 
+    @Test
+    @DisplayName("GameServiceTests")
+    public void resign() throws DataAccessException {
+        DataAccess dataAccess = new MemoryDataAccess();
+        GameService gameService = new GameService(dataAccess);
+
+        ChessGame fakeGame = new ChessGame() {};
+        ChessGame otherGame = new ChessGame() {};
+        ChessGame thirdGame = new ChessGame() {};
+        dataAccess.addGameData(new GameData(1, "white", "black", "test", fakeGame));
+        dataAccess.addGameData(new GameData(2, "white", "black", "test", otherGame));
+        dataAccess.addGameData(new GameData(4, "white", "black", "test", thirdGame));
+
+        gameService.resignGame("white",1);
+        gameService.resignGame("black",2);
+
+        Assertions.assertAll(
+                () -> Assertions.assertThrows(RuntimeException.class, () -> gameService.resignGame("white", 1)),
+                () -> Assertions.assertThrows(DataAccessException.class, () -> gameService.resignGame("white", 3)),
+                () -> Assertions.assertThrows(RuntimeException.class, () -> gameService.resignGame("greem", 4))
+        );
     }
 }
