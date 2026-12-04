@@ -1,5 +1,7 @@
 package service;
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import dataaccess.*;
 import model.*;
 import org.junit.jupiter.api.Assertions;
@@ -191,5 +193,65 @@ public class ServiceTests {
         gameService.isGameOver("black", 2);
         gameService.isGameOver("black", 3);
         gameService.isGameOver("black", 4);
+    }
+
+    @Test
+    @DisplayName("GameServiceTests")
+    public void makeMove() throws DataAccessException {
+        ChessGame gameOver = new ChessGame() {
+            @Override public boolean isGameOver() { return true; }
+        };
+
+        DataAccess dataAccess = new MemoryDataAccess();
+        GameService gameService = new GameService(dataAccess);
+
+        ChessGame fakeGame = new ChessGame() {};
+        dataAccess.addGameData(new GameData(1, "white", "black", "test", fakeGame));
+        dataAccess.addGameData(new GameData(2, "white", "black", "test", gameOver));
+
+        gameService.makeMove("white",1,new ChessMove(
+                new ChessPosition(2,5),
+                new ChessPosition(4,5),
+                null));
+
+        Assertions.assertAll(
+                () -> Assertions.assertThrows(RuntimeException.class, () ->
+                        gameService.makeMove("white", 1, new ChessMove(
+                                new ChessPosition(2, 1),
+                                new ChessPosition(3, 1),
+                                null))
+                ),
+                () -> Assertions.assertThrows(RuntimeException.class, () ->
+                        gameService.makeMove("black", 1, new ChessMove(
+                                new ChessPosition(2, 2),
+                                new ChessPosition(3, 2),
+                                null))
+                ),
+                () -> Assertions.assertThrows(RuntimeException.class, () ->
+                        gameService.makeMove("white", 1, new ChessMove(
+                                new ChessPosition(2, 2),
+                                new ChessPosition(3, 2),
+                                null))
+                ),
+                () -> Assertions.assertThrows(RuntimeException.class, () ->
+                        gameService.makeMove("green", 1, new ChessMove(
+                                new ChessPosition(2, 2),
+                                new ChessPosition(3, 2),
+                                null))
+                ),
+                () -> Assertions.assertThrows(DataAccessException.class, () ->
+                        gameService.makeMove("white", 3, new ChessMove(
+                                new ChessPosition(2, 2),
+                                new ChessPosition(3, 2),
+                                null))
+                ),
+                () -> Assertions.assertThrows(RuntimeException.class, () ->
+                        gameService.makeMove("white", 2, new ChessMove(
+                                new ChessPosition(2, 2),
+                                new ChessPosition(3, 2),
+                                null))
+                )
+        );
+
     }
 }
