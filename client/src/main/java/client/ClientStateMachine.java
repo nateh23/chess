@@ -40,6 +40,7 @@ public class ClientStateMachine implements ServerMessageObserver{
         PreLogin,
         PostLogin,
         ChessGame,
+        Observe,
     }
 
     String[][]preCommands = {
@@ -63,9 +64,14 @@ public class ClientStateMachine implements ServerMessageObserver{
             {"redraw", "redraw the chess board"}
     };
 
+    String[][]observeCommands = {
+            {"highlight <POSITION>", "(e.g. f5) highlight available moves"},
+            {"redraw", "redraw the chess board"}
+    };
+
     private ClientState currentState;
-    private ServerFacade facade;
-    private BoardRenderer renderer;
+    private final ServerFacade facade;
+    private final BoardRenderer renderer;
 
     public String cleanErrors(String code){
         return switch(code){
@@ -82,11 +88,11 @@ public class ClientStateMachine implements ServerMessageObserver{
     }
 
     private void printCommands(String[][]commands){
-        for (int i = 0; i < commands.length; i++){
+        for (String[] command : commands) {
             System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE);
-            System.out.print(EscapeSequences.EMPTY + commands[i][0] + ":");
+            System.out.print(EscapeSequences.EMPTY + command[0] + ":");
             System.out.print(EscapeSequences.RESET_TEXT_COLOR);
-            System.out.print(" " + commands[i][1]);
+            System.out.print(" " + command[1]);
             System.out.println();
         }
     }
@@ -239,31 +245,45 @@ public class ClientStateMachine implements ServerMessageObserver{
         };
     }
 
+    private String evalObserver(String[]givenCommand){
+        return switch (givenCommand[0]) {
+            case "help" -> {
+                printCommands(gameCommands);
+                yield "";
+            }
+            case "redraw" -> {
+                redrawBoard();
+                yield "";
+            }
+            case "highlight" -> highlightBoard(givenCommand);
+            default -> cleanErrors("rip");
+        };
+    }
+
     public String eval(String line){
         String[]givenCommand = line.split(" ");
 
         try {
-            if (this.currentState == ClientState.PreLogin){
-                return evalPrelogin(givenCommand);
-            }else if(this.currentState == ClientState.PostLogin){
-                return evalPostLogin(givenCommand);
-            }else{
-                return evalInGame(givenCommand);
-            }
+            return switch (this.currentState){
+                case ClientState.Observe -> evalObserver(givenCommand);
+                case ClientState.PostLogin -> evalPostLogin(givenCommand);
+                case ClientState.ChessGame -> evalInGame(givenCommand);
+                default -> evalPrelogin(givenCommand);
+            };
         }catch (Exception ex){
             return ex.getMessage() != null ? ex.getMessage() : "Server Error: Failed to connect to server";
         }
     }
 
     public void printPrompt(){
+        String modeName = switch (this.currentState){
+            case ClientState.PostLogin -> "POSTLOGIN";
+            case ClientState.ChessGame -> "INGAME";
+            case ClientState.Observe -> "OBSERVE";
+            default -> "PRELOGIN";
+        };
         System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE);
-        if (this.currentState == ClientStateMachine.ClientState.PreLogin){
-            System.out.print("[PRELOGIN] >>> ");
-        }else if (this.currentState == ClientStateMachine.ClientState.PostLogin){
-            System.out.print("[POSTLOGIN] >>> ");
-        }else {
-            System.out.print("[INGAME] >>> ");
-        }
+        System.out.print("[" + modeName + "] >>> ");
         resetColor();
     }
 

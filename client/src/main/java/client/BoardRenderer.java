@@ -41,7 +41,6 @@ public class BoardRenderer {
         clearHighlight();
 
         Collection<ChessMove> moves = piece.pieceMoves(board,sanitizedPosition);
-        System.out.println(moves);
         //im so freaking smart
         for (ChessMove move : moves){
             bakedHighlight = bakedHighlight + "_" +
@@ -79,20 +78,24 @@ public class BoardRenderer {
     }
 
     private void setBackgroundColor(int row, int column){
-        //BAKE CHECKS
-        if (bakedHighlight.contains("_" + row + column + "_")){
-            System.out.print(EscapeSequences.SET_BG_COLOR_GREEN);
-            return;
-        }else if (Objects.equals(highlightOrigin, "_" + row + column + "_")){
+        if (Objects.equals(highlightOrigin, "_" + row + column + "_")){
             System.out.print(EscapeSequences.SET_BG_COLOR_YELLOW);
             return;
         }
 
         int flip = ((row % 2) + column) % 2;
         if (flip == 0){
-            System.out.print(EscapeSequences.SET_BG_COLOR_BLACK);
+            if (bakedHighlight.contains("_" + row + column + "_")){
+                System.out.print(EscapeSequences.SET_BG_COLOR_DARK_GREEN);
+            }else{
+                System.out.print(EscapeSequences.SET_BG_COLOR_BLACK);
+            }
         }else{
-            System.out.print(EscapeSequences.SET_BG_COLOR_WHITE);
+            if (bakedHighlight.contains("_" + row + column + "_")){
+                System.out.print(EscapeSequences.SET_BG_COLOR_GREEN);
+            }else{
+                System.out.print(EscapeSequences.SET_BG_COLOR_WHITE);
+            }
         }
     }
 

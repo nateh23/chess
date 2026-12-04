@@ -39,6 +39,16 @@ public class ServerFacadeTests {
     }
 
     @Test
+    public void makeABunchOfEmptyGames(){
+        facade.registerUser(new RegisterRequest("tim","tim","tim"));
+        facade.createGame("a");
+        facade.createGame("b");
+        facade.createGame("c");
+        facade.createGame("d");
+        facade.createGame("e");
+    }
+
+    @Test
     public void coverageTest() {
         Assertions.assertAll(
                 () -> Assertions.assertThrows(ResponseException.class, () -> facade.listGames()),
